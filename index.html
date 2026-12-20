@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>核对</title>
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --panel: #fffdf8;
+      --ink: #1d1a16;
+      --muted: #6d665c;
+      --line: #e4ddd0;
+      --ok: #1f6b45;
+      --ok-bg: #e5f4eb;
+      --partial: #8a5a12;
+      --partial-bg: #f8edd8;
+      --miss: #8a3030;
+      --miss-bg: #f8e6e4;
+      --accent: #1f4f78;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font: 15px/1.55 "PingFang SC", "Hiragino Sans GB", sans-serif;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 20px 14px;
+      border-right: 1px solid var(--line);
+      background: #efeae1;
+    }
+    aside h1 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+    aside p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .filters button, .nav a {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .filters button.active { background: var(--ink); color: white; border-color: var(--ink); }
+    .nav { display: grid; gap: 4px; }
+    .nav a {
+      display: flex;
+      justify-content: space-between;
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .nav a:hover { border-color: var(--accent); }
+    main { padding: 28px 32px 64px; }
+    .intro {
+      max-width: 860px;
+      margin-bottom: 24px;
+    }
+    .intro h2 { margin: 0 0 8px; font-size: 28px; }
+    .intro p { margin: 0; color: var(--muted); }
+    article {
+      max-width: 980px;
+      margin: 0 0 22px;
+      padding: 18px 18px 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .hidden,
+    .nav a.hidden { display: none; }
+    .head {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .num {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    h3 { margin: 0; font-size: 18px; }
+    .meta { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ok { background: var(--ok-bg); color: var(--ok); }
+    .partial { background: var(--partial-bg); color: var(--partial); }
+    .miss { background: var(--miss-bg); color: var(--miss); }
+    .result { margin: 12px 0 0; }
+    .shots {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    figure {
+      margin: 0;
+      width: fit-content;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f7f4ee;
+    }
+    figure img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+      background: white;
+    }
+    figure img.shot-tall {
+      width: 260px;
+      max-width: 260px;
+    }
+    figure img.shot-wide {
+      width: min(560px, 100%);
+      max-width: min(560px, 100%);
+    }
+    figcaption {
+      padding: 8px 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .empty {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      color: var(--muted);
+    }
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 10, 8, 0.94);
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      z-index: 20;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
+      object-fit: contain;
+      background: transparent;
+      cursor: zoom-out;
+    }
+    .lightbox-hint {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      color: #f4f1ea;
+      font-size: 13px;
+    }
+    body.lightbox-open { overflow: hidden; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { position: relative; height: auto; }
+      main { padding: 18px 14px 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <h1>370–394</h1>
+      <p>点左侧序号跳到对应说明和截图。截图先按固定预览显示，点开后全屏放大。</p>
+      <div class="filters">
+        <button class="active" data-filter="all">全部</button>
+        <button data-filter="ok">已对上</button>
+        <button data-filter="partial">部分对上</button>
+        <button data-filter="miss">未验证</button>
+      </div>
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main>
+      <div class="intro">
+        <h2>修复核对</h2>
+        <p>下面是 370 到 394 的修复说明和修复后截图。部分截图含测试账号资料。</p>
+      </div>
+      <div id="list"></div>
+    </main>
+  </div>
+  <div class="lightbox" id="lightbox"><span class="lightbox-hint">点击或按 Esc 关闭</span><img alt="放大截图" /></div>
+  <script>
+    const items = [
+      {
+        n: 370, status: "ok", terminal: "鲸转H5",
+        title: "实名认证页面实际实现与设计不符",
+        result: "本地 H5 已按设计结构改好：三步、个人/个体/企业、角标、说明、继续填写。主题仍是产品深色。",
+        shots: [{ src: "shots/370-h5-cert-chooser.png", cap: "H5 实名认证选择页" }]
+      },
+      {
+        n: 371, status: "ok", terminal: "鲸转H5",
+        title: "个人设置里实名认证是否要展示身份证号",
+        result: "设置页只显示已认证和姓名，没有身份证号。",
+        shots: [{ src: "shots/371-389-h5-settings.png", cap: "H5 设置页，实名认证只显示姓名" }]
+      },
+      {
+        n: 372, status: "ok", terminal: "鲸转H5",
+        title: "企业商家入驻，店铺名称缺少标题",
+        result: "店铺名称已经有标题。",
+        shots: [{ src: "shots/372-373-h5-merchant-form.png", cap: "H5 企业入驻表单，店铺名称有标题" }]
+      },
+      {
+        n: 373, status: "ok", terminal: "鲸转H5",
+        title: "回显字段不支持编辑，要用样式区别，不要用文字说明",
+        result: "回显字段是置灰样式，页面上没有额外说明文案。",
+        shots: [{ src: "shots/372-373-h5-merchant-form.png", cap: "同一张 H5 企业入驻表单，回显字段为置灰" }]
+      },
+      {
+        n: 374, status: "ok", terminal: "鲸转H5",
+        title: "企业入驻缺失营业执照字段",
+        result: "营业执照字段已经出现。种子图地址在本地打不开，执照位置仍保留，并显示图片加载失败。",
+        shots: [{ src: "shots/374-h5-merchant-license.png", cap: "H5 企业入驻，执照位置显示图片加载失败" }]
+      },
+      {
+        n: 375, status: "ok", terminal: "Web",
+        title: "页面多出重复信息：店铺名称、手机号",
+        result: "已开通个体店只保留一处店名，联系方式只保留公示联系方式。企业申请页也只有一处店铺名称。",
+        shots: [
+          { src: "shots/375-vuepc-opened-shop.png", cap: "Web 已开通个体店" },
+          { src: "shots/375-376-vuepc-company-apply.png", cap: "Web 企业申请页，店铺名称只出现一次" }
+        ]
+      },
+      {
+        n: 376, status: "ok", terminal: "Web",
+        title: "企业应该叫法人，不应该是负责人",
+        result: "审核中的企业入驻页显示法人，没有负责人。申请表上写的是法定代表人。",
+        shots: [
+          { src: "shots/376-378-vuepc-pending.png", cap: "Web 企业审核中，字段为法人" },
+          { src: "shots/375-376-vuepc-company-apply.png", cap: "Web 企业申请页，字段为法定代表人" }
+        ]
+      },
+      {
+        n: 377, status: "ok", terminal: "Web",
+        title: "认证状态有效时间字段格式展示有问题",
+        result: "有效期已显示为 2026-12-16 13:53:10 至 2027-06-16 13:53:10。截图里的信用代码是截图时临时遮住的。种子执照图在本地打不开，执照位置显示图片加载失败。",
+        shots: [{ src: "shots/377-vuepc-cert-status.png", cap: "Web 认证状态，有效期格式已修正" }]
+      },
+      {
+        n: 378, status: "partial", terminal: "Web，描述里也提到 H5",
+        title: "提交后页面没有进入人工审核，再次进入后提交信息被清空",
+        result: "已提交账号再次进入，H5 和 Web 都停在审核中，没有回到空白申请表。这次没有重新点一次提交，所以刚提交后立刻跳转还没有新截图。",
+        shots: [
+          { src: "shots/378-381-h5-pending.png", cap: "H5 再次进入后停在入驻审核中" },
+          { src: "shots/376-378-vuepc-pending.png", cap: "Web 再次进入后停在人工审核" }
+        ]
+      },
+      {
+        n: 379, status: "ok", terminal: "Web，描述写其他端也没展示",
+        title: "驳回的审核没有任何提示",
+        result: "H5 和 Web 都显示驳回原因。地区和详细地址也回填了。公示手机号仍是空的，接口没有返回可用的店铺联系电话。",
+        shots: [
+          { src: "shots/379-h5-reject.png", cap: "H5 驳回页，显示驳回原因" },
+          { src: "shots/379-vuepc-reject.png", cap: "Web 驳回页，显示驳回原因" }
+        ]
+      },
+      {
+        n: 380, status: "miss", terminal: "后端",
+        title: "驳回的账号无法重新编辑提交",
+        result: "本地表单可以改，但没有重新提交验证。这是后端项，前端不能单独判定已修好。",
+        shots: []
+      },
+      {
+        n: 381, status: "partial", terminal: "鲸转H5，描述写小程序一样",
+        title: "企业入驻提示让人脸认证",
+        result: "H5 审核中页面写的是无需人脸、不需要人脸认证，没有人脸按钮。小程序这次没有跑。",
+        shots: [{ src: "shots/378-381-h5-pending.png", cap: "H5 企业审核中，文案为无需人脸" }]
+      },
+      {
+        n: 382, status: "miss", terminal: "安卓",
+        title: "安卓企业入驻展示经营类型字段",
+        result: "本地有改动，这次没有跑安卓，所以没有截图。",
+        shots: []
+      },
+      {
+        n: 383, status: "miss", terminal: "安卓",
+        title: "提交审核后仍停留在提交页，按钮也不能点",
+        result: "本地有改动，这次没有跑安卓，所以没有截图。",
+        shots: []
+      },
+      {
+        n: 384, status: "miss", terminal: "后端",
+        title: "驳回重新提交后，管理后台无待审批任务",
+        result: "后端项，前端没有改，也没有后台截图。",
+        shots: []
+      },
+      {
+        n: 385, status: "ok", terminal: "未填终端",
+        title: "个体工商户入驻提示让人脸认证",
+        result: "个体驳回页写着无需人脸，没有人脸按钮。",
+        shots: [{ src: "shots/385-h5-sole-reject.png", cap: "H5 个体驳回页，文案为无需人脸" }]
+      },
+      {
+        n: 386, status: "ok", terminal: "鲸转H5",
+        title: "身份证、营业执照上传后未回显",
+        result: "H5 选图后立刻出现本地预览和已上传。上传前后四个格子高度一致。",
+        shots: [{ src: "shots/386-h5-upload-preview.png", cap: "H5 上传后出现本地预览，格子高度保持一致" }]
+      },
+      {
+        n: 387, status: "ok", terminal: "未填终端",
+        title: "已提交资料：负责人改成经营者；三张图片没回显",
+        result: "H5 和 Web 都已改成经营者，三张图的位置也在。种子图地址在本地打不开，三个位置都显示图片加载失败。",
+        shots: [
+          { src: "shots/387-h5-submitted-materials.png", cap: "H5 已提交资料，三张图位置显示图片加载失败" },
+          { src: "shots/387-vuepc-submitted-materials.png", cap: "Web 已提交资料，三张图位置显示图片加载失败" }
+        ]
+      },
+      {
+        n: 388, status: "partial", terminal: "未填终端",
+        title: "实名认证审批通过后，页面回显信息直接丢失",
+        result: "刷新后，已通过的个体认证会进入认证已通过，资料还在。第一次打开表单时，页面曾先露出空白填写页，刷新后才跳到通过页。",
+        shots: [{ src: "shots/388-h5-passed-redirect.png", cap: "H5 刷新后进入认证已通过" }]
+      },
+      {
+        n: 389, status: "partial", terminal: "未填终端",
+        title: "已完成认证后，实名认证字段在已认证和已认证加具体信息之间跳",
+        result: "当前稳定显示已认证和姓名。一张静图证明不了刷新过程中完全不跳，只能证明停下来之后是这个结果。",
+        shots: [{ src: "shots/371-389-h5-settings.png", cap: "H5 设置页停稳后的实名认证行" }]
+      },
+      {
+        n: 390, status: "ok", terminal: "web/h5",
+        title: "官网实名认证只展示个人，旧弹窗仍被多数入口打开",
+        result: "从设置里的认证进入后，打开的是新的三类选择页，没有旧弹窗。",
+        shots: [{ src: "shots/390-vuepc-cert-chooser.png", cap: "Web 设置入口打开新的三类选择页" }]
+      },
+      {
+        n: 391, status: "miss", terminal: "小程序",
+        title: "小程序实名认证页面信息和鲸转H5、UI设计对不上",
+        result: "选择页已按 H5 对齐，这次没有跑小程序，所以没有截图。",
+        shots: []
+      },
+      {
+        n: 392, status: "partial", terminal: "未填终端",
+        title: "企业实名认证经营范围前端必填，后端非必填",
+        result: "H5 的经营范围没有必填星号；Web 占位写着选填。H5 这张图是用未认证账号打开的，但表单里还留着上一账号的企业资料。选填这一点能从这张图看出来。",
+        shots: [
+          { src: "shots/392-h5-scope-optional.png", cap: "H5 经营范围没有必填星号" },
+          { src: "shots/392-vuepc-scope-optional.png", cap: "Web 经营范围占位为选填" }
+        ]
+      },
+      {
+        n: 393, status: "miss", terminal: "H5",
+        title: "企业实名认证审核中，无法正常撤回申请",
+        result: "代码按撤回后回到未认证处理。这次没有点撤回，所以没有成功截图。",
+        shots: []
+      },
+      {
+        n: 394, status: "ok", terminal: "H5",
+        title: "官网H5企业实名认证完成样式展示需调整，字段换行异常",
+        result: "手机宽度下，实名认证保持一行，名称和信用代码在右侧上下排列。",
+        shots: [{ src: "shots/394-vuepc-mobile-settings.png", cap: "官网手机设置页，实名认证不再挤在一行里换行" }]
+      }
+    ];
+
+    const labels = { ok: "已对上", partial: "部分对上", miss: "未验证" };
+    const nav = document.getElementById("nav");
+    const list = document.getElementById("list");
+
+    items.forEach((item) => {
+      const link = document.createElement("a");
+      link.href = "#bug-" + item.n;
+      link.dataset.status = item.status;
+      link.innerHTML = "<span>" + item.n + "</span><span>" + labels[item.status] + "</span>";
+      nav.appendChild(link);
+
+      const article = document.createElement("article");
+      article.id = "bug-" + item.n;
+      article.dataset.status = item.status;
+      const shots = item.shots.length
+        ? '<div class="shots">' + item.shots.map((shot) =>
+            '<figure><img src="' + shot.src + '" alt="' + item.n + " " + shot.cap + '" /><figcaption>' + shot.cap + "</figcaption></figure>"
+          ).join("") + "</div>"
+        : '<div class="empty">这一项这次没有对应截图。</div>';
+      article.innerHTML =
+        '<div class="head"><span class="num">' + item.n + '</span><h3>' + item.title + '</h3><span class="badge ' + item.status + '">' + labels[item.status] + "</span></div>" +
+        '<p class="meta">终端：' + item.terminal + "</p>" +
+        '<p class="result">' + item.result + "</p>" +
+        shots;
+      list.appendChild(article);
+      article.querySelectorAll("img").forEach((img) => {
+        const mark = () => {
+          img.classList.toggle("shot-wide", img.naturalWidth >= img.naturalHeight);
+          img.classList.toggle("shot-tall", img.naturalWidth < img.naturalHeight);
+        };
+        if (img.complete) mark();
+        else img.addEventListener("load", mark);
+      });
+    });
+
+    document.querySelectorAll(".filters button").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".filters button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        const filter = button.dataset.filter;
+        document.querySelectorAll("article, .nav a").forEach((node) => {
+          node.classList.toggle("hidden", filter !== "all" && node.dataset.status !== filter);
+        });
+      });
+    });
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = lightbox.querySelector("img");
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      document.body.classList.remove("lightbox-open");
+    }
+    document.getElementById("list").addEventListener("click", (event) => {
+      const img = event.target.closest("img");
+      if (!img) return;
+      lightboxImg.src = img.src;
+      lightbox.classList.add("open");
+      document.body.classList.add("lightbox-open");
+    });
+    lightbox.addEventListener("click", closeLightbox);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeLightbox();
+    });
+  </script>
+</body>
+</html>
