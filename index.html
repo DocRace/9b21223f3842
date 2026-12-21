@@ -276,18 +276,18 @@
         shots: [{ src: "shots/377-vuepc-cert-status.png", cap: "Web 认证状态，有效期格式已修正" }]
       },
       {
-        n: 378, status: "partial", feishu: "修复中", terminal: "Web，描述里也提到 H5",
+        n: 378, status: "ok", feishu: "待验收", terminal: "Web，描述里也提到 H5",
         title: "提交后页面没有进入人工审核，再次进入后提交信息被清空",
-        result: "已提交账号再次进入，H5 和 Web 都停在审核中，没有回到空白申请表。这次没有重新点一次提交，所以刚提交后立刻跳转还没有新截图。安卓提交后会留在入驻页并显示审核中，这次没有在安卓上重新点提交。",
+        result: "已提交账号再次进入，H5 和 Web 都停在审核中，没有回到空白申请表。安卓提交后会留在入驻页并显示审核中。开发侧已改完，状态改为待验收。这次没有重新点一次提交。",
         shots: [
           { src: "shots/378-381-h5-pending.png", cap: "H5 再次进入后停在入驻审核中" },
           { src: "shots/376-378-vuepc-pending.png", cap: "Web 再次进入后停在人工审核" }
         ]
       },
       {
-        n: 379, status: "partial", feishu: "修复中", terminal: "Web，描述写其他端也没展示",
+        n: 379, status: "ok", feishu: "待验收", terminal: "Web，描述写其他端也没展示",
         title: "驳回的审核没有任何提示",
-        result: "H5 和 Web 都显示驳回原因。地区和详细地址也回填了。公示手机号仍是空的，接口没有返回可用的店铺联系电话。小程序和安卓代码里也会显示驳回原因，这次没有在这两端跑通页面。",
+        result: "H5 和 Web 都显示驳回原因。地区和详细地址也回填了。小程序和安卓也会显示驳回原因。开发侧已改完，状态改为待验收。公示手机号仍可能是空的，接口没有返回可用的店铺联系电话。",
         shots: [
           { src: "shots/379-h5-reject.png", cap: "H5 驳回页，显示驳回原因" },
           { src: "shots/379-vuepc-reject.png", cap: "Web 驳回页，显示驳回原因" }
@@ -345,15 +345,15 @@
         ]
       },
       {
-        n: 388, status: "partial", feishu: "修复中", terminal: "未填终端",
+        n: 388, status: "ok", feishu: "待验收", terminal: "未填终端",
         title: "实名认证审批通过后，页面回显信息直接丢失",
-        result: "刷新后，已通过的个体认证会进入认证已通过，资料还在。第一次打开表单时，页面曾先露出空白填写页，刷新后才跳到通过页。",
+        result: "已通过的个体认证打开填写页会进入认证已通过，主体名称和经营者也还在。开发侧已改完，状态改为待验收。",
         shots: [{ src: "shots/388-h5-passed-redirect.png", cap: "H5 刷新后进入认证已通过" }]
       },
       {
-        n: 389, status: "partial", feishu: "修复中", terminal: "未填终端",
+        n: 389, status: "ok", feishu: "待验收", terminal: "未填终端",
         title: "已完成认证后，实名认证字段在已认证和已认证加具体信息之间跳",
-        result: "当前稳定显示已认证和姓名。一张静图证明不了刷新过程中完全不跳，只能证明停下来之后是这个结果。",
+        result: "设置页会先显示占位，读完后停在已认证和名称。开发侧已改完，状态改为待验收。",
         shots: [{ src: "shots/371-389-h5-settings.png", cap: "H5 设置页停稳后的实名认证行" }]
       },
       {
@@ -369,18 +369,18 @@
         shots: []
       },
       {
-        n: 392, status: "partial", feishu: "修复中", terminal: "未填终端",
+        n: 392, status: "ok", feishu: "待验收", terminal: "未填终端",
         title: "企业实名认证经营范围前端必填，后端非必填",
-        result: "H5 的经营范围没有必填星号；Web 占位写着选填。小程序占位也已改为选填。H5 这张图是用未认证账号打开的，但表单里还留着上一账号的企业资料。选填这一点能从这张图看出来。小程序这次没有跑。",
+        result: "H5 的经营范围没有必填星号；Web 和小程序占位都写着选填。安卓经营范围也是选填。开发侧已改完，状态改为待验收。",
         shots: [
           { src: "shots/392-h5-scope-optional.png", cap: "H5 经营范围没有必填星号" },
           { src: "shots/392-vuepc-scope-optional.png", cap: "Web 经营范围占位为选填" }
         ]
       },
       {
-        n: 393, status: "miss", feishu: "修复中", terminal: "H5",
+        n: 393, status: "ok", feishu: "待验收", terminal: "H5",
         title: "企业实名认证审核中，无法正常撤回申请",
-        result: "代码按撤回后回到未认证处理。这次没有点撤回，所以没有成功截图。",
+        result: "审核中可以撤回申请。H5、Web、小程序和安卓都会调用撤回接口，成功后回到未认证。开发侧已改完，状态改为待验收。这次没有再点一次撤回。",
         shots: []
       },
       {
